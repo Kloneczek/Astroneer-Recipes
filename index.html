@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astroneer Recipes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #2b1608 0%, #0d0602 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Kosmiczne tło z gwiazdami */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(#ffaa55 1px, transparent 0),
+                radial-gradient(rgba(255, 160, 60, 0.4) 1px, transparent 0);
+            background-size: 55px 55px, 35px 35px;
+            background-position: 0 0, 18px 18px;
+            opacity: 0.3;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Górny pasek nawigacyjny */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(25, 12, 5, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 136, 0, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ff8800;
+            text-shadow: 0 0 12px rgba(255, 136, 0, 0.6);
+            cursor: pointer;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #d8c0a8;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            color: #fff;
+            background: rgba(255, 136, 0, 0.25);
+            box-shadow: 0 0 15px rgba(255, 136, 0, 0.45);
+        }
+
+        /* Główny kontener / Strona główna */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px);
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #ffcc00, #ff6600, #ff3300);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 35px rgba(255, 102, 0, 0.35);
+            margin-bottom: 15px;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: #d4b499;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        /* 4 główne przyciski na stronie startowej */
+        .printer-buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 920px;
+        }
+
+        .main-printer-btn {
+            background: rgba(255, 119, 0, 0.12);
+            border: 2px solid #ff7700;
+            color: #ffaa44;
+            padding: 25px 20px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .main-printer-btn:hover {
+            background: #ff7700;
+            color: #140800;
+            box-shadow: 0 0 25px rgba(255, 119, 0, 0.8);
+            transform: translateY(-4px);
+        }
+
+        /* Sekcje podstron */
+        .content-section {
+            display: none;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(35, 16, 6, 0.65);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 136, 0, 0.25);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h2 {
+            color: #ff9922;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            border-bottom: 2px solid rgba(255, 136, 0, 0.35);
+            padding-bottom: 10px;
+        }
+
+        /* Przycisk wstecz */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 136, 0, 0.12);
+            border: 1px solid #ff8800;
+            color: #ff9922;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #ff8800;
+            color: #140800;
+            box-shadow: 0 0 15px #ff8800;
+        }
+
+        /* Siatka przepisów */
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .recipe-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 136, 0, 0.25);
+            padding: 18px 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #ffcc88;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .recipe-card:hover {
+            border-color: #ffcc00;
+            background: rgba(255, 136, 0, 0.14);
+            box-shadow: 0 0 14px rgba(255, 170, 0, 0.45);
+            transform: translateY(-3px);
+        }
+
+        .placeholder-text {
+            color: #b89878;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* Widok szczegółów przepisu */
+        .recipe-detail-card {
+            background: rgba(20, 9, 3, 0.75);
+            border: 1px solid rgba(255, 136, 0, 0.35);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .recipe-detail-card p {
+            font-size: 1.08rem;
+            line-height: 1.6;
+            color: #ebd6c2;
+        }
+
+        .recipe-detail-card span.label {
+            color: #ff9922;
+            font-weight: bold;
+        }
+
+        .create-btn {
+            align-self: flex-start;
+            margin-top: 10px;
+            background: linear-gradient(45deg, #ff7700, #ffaa00);
+            border: none;
+            color: #140800;
+            padding: 13px 28px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 136, 0, 0.5);
+            transition: 0.25s;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 28px rgba(255, 170, 0, 0.85);
+        }
+
+        /* Pełnoekranowe menu drzewka surowców (gwiazdy + błękitne niebo) */
+        #tree-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(135, 206, 250, 0.55) 0%, rgba(30, 90, 175, 0.45) 42%, rgba(8, 18, 42, 0.92) 100%),
+                linear-gradient(180deg, #1b65b8 0%, #0d254a 65%, #060d1c 100%);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #tree-modal.active {
+            display: block;
+        }
+
+        /* Gwiazdy na błękitno-kosmicznym niebie */
+        #tree-modal::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 12% 18%, #ffffff, transparent),
+                radial-gradient(2px 2px at 28% 34%, #e0f7ff, transparent),
+                radial-gradient(1.5px 1.5px at 45% 12%, #ffffff, transparent),
+                radial-gradient(2.5px 2.5px at 67% 22%, #fff8dc, transparent),
+                radial-gradient(1.5px 1.5px at 82% 15%, #ffffff, transparent),
+                radial-gradient(2px 2px at 91% 38%, #e0f7ff, transparent),
+                radial-gradient(1.5px 1.5px at 18% 65%, #ffffff, transparent),
+                radial-gradient(2px 2px at 74% 72%, #ffffff, transparent),
+                radial-gradient(1.5px 1.5px at 53% 84%, #e0f7ff, transparent);
+            background-size: 320px 320px;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tree-hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1005;
+            pointer-events: none;
+        }
+
+        .tree-hud > * {
+            pointer-events: auto;
+        }
+
+        .tree-hint {
+            background: rgba(6, 22, 48, 0.78);
+            border: 1px solid rgba(135, 206, 250, 0.5);
+            color: #e6f6ff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .close-tree-btn {
+            background: rgba(255, 119, 0, 0.9);
+            border: 1px solid #ffcc66;
+            color: #100600;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 136, 0, 0.5);
+            transition: 0.2s;
+        }
+
+        .close-tree-btn:hover {
+            background: #ffaa00;
+        }
+
+        #tree-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            cursor: default;
+        }
+
+        #tree-world {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+            will-change: transform;
+        }
+
+        #tree-connections {
+            position: absolute;
+            left: -1000px;
+            top: -1000px;
+            width: 2000px;
+            height: 2000px;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .tree-node {
+            position: absolute;
+            width: 160px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+        }
+
+        .tree-node:hover {
+            filter: drop-shadow(0 0 14px rgba(135, 206, 250, 0.95));
+        }
+
+        .tree-node-box {
+            width: 96px;
+            height: 96px;
+            border-radius: 14px;
+            background: rgba(10, 30, 62, 0.72);
+            border: 2px solid #87cefa;
+            box-shadow: 0 0 18px rgba(135, 206, 250, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .tree-node-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 8px;
+        }
+
+        .tree-node-fallback {
+            display: none;
+            font-size: 0.72rem;
+            color: #cceeff;
+            text-align: center;
+            padding: 6px;
+            word-break: break-all;
+        }
+
+        .tree-node-box img.broken + .tree-node-fallback {
+            display: block;
+        }
+
+        .tree-node-label {
+            background: rgba(6, 20, 44, 0.85);
+            border: 1px solid rgba(135, 206, 250, 0.55);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Karta opisu klikniętego węzła (LPM) */
+        #node-info-panel {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1010;
+            width: min(92%, 480px);
+            background: rgba(8, 24, 52, 0.94);
+            border: 2px solid #87cefa;
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 20px rgba(135, 206, 250, 0.35);
+            backdrop-filter: blur(12px);
+        }
+
+        #node-info-panel.active {
+            display: block;
+        }
+
+        #node-info-panel h3 {
+            color: #87cefa;
+            margin-bottom: 10px;
+            font-size: 1.35rem;
+        }
+
+        #node-info-panel p {
+            color: #eef8ff;
+            font-size: 1.02rem;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        #node-info-panel span.info-key {
+            color: #ffcc66;
+            font-weight: 700;
+        }
+
+        .close-info-btn {
+            margin-top: 10px;
+            background: rgba(135, 206, 250, 0.18);
+            border: 1px solid #87cefa;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .close-info-btn:hover {
+            background: #87cefa;
+            color: #061830;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Górne menu -->
+    <header>
+        <div class="logo" onclick="showSection('home')">ASTRONEER RECIPES</div>
+        <nav>
+            <ul>
+                <li><a id="tab-home" class="active" onclick="showSection('home')">Start</a></li>
+                <li><a id="tab-ekwipunek" onclick="showSection('ekwipunek')">Ekwipunek</a></li>
+                <li><a id="tab-mala" onclick="showSection('mala')">Mała Drukarka</a></li>
+                <li><a id="tab-srednia" onclick="showSection('srednia')">Średnia Drukarka</a></li>
+                <li><a id="tab-duza" onclick="showSection('duza')">Duża Drukarka</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Strona Główna -->
+    <div id="home" class="main-container content-section active" style="border:none; background:none; box-shadow:none; margin:0 auto; display:flex;">
+        <h1>ASTRONEER RECIPES</h1>
+        <p class="subtitle">Wybierz drukarkę, aby przeglądać schematy, surowce oraz koszty bajtów!</p>
+        
+        <div class="printer-buttons-grid">
+            <button class="main-printer-btn" onclick="showSection('ekwipunek')">Ekwipunek</button>
+            <button class="main-printer-btn" onclick="showSection('mala')">Mała Drukarka</button>
+            <button class="main-printer-btn" onclick="showSection('srednia')">Średnia Drukarka</button>
+            <button class="main-printer-btn" onclick="showSection('duza')">Duża Drukarka</button>
+        </div>
+    </div>
+
+    <!-- Sekcja: Ekwipunek -->
+    <div id="ekwipunek" class="content-section">
+        <button class="back-btn" onclick="showSection('home')">← Wróć na start</button>
+        <h2>Ekwipunek (Plecak)</h2>
+        <div class="recipes-grid" id="ekwipunekList"></div>
+    </div>
+
+    <!-- Sekcja: Szczegóły przedmiotu w Ekwipunku -->
+    <div id="detale-ekwipunek" class="content-section">
+        <button class="back-btn" onclick="showSection('ekwipunek')">← Wróć do Ekwipunku</button>
+        <h2 id="eq-detal-nazwa">Nazwa</h2>
+        <div class="recipe-detail-card">
+            <p><span class="label">Opis:</span> <span id="eq-detal-opis"></span></p>
+            <button id="eq-create-btn" class="create-btn" onclick="openResourceTree(currentEquipmentItem)">STWÓRZ</button>
+        </div>
+    </div>
+
+    <!-- Sekcja: Mała Drukarka -->
+    <div id="mala" class="content-section">
+        <button class="back-btn" onclick="showSection('home')">← Wróć na start</button>
+        <h2>Mała Drukarka</h2>
+        <p class="placeholder-text">Lista przedmiotów z Małej Drukarki pojawi się tutaj...</p>
+        <div class="recipes-grid" id="malaList"></div>
+    </div>
+
+    <!-- Sekcja: Średnia Drukarka -->
+    <div id="srednia" class="content-section">
+        <button class="back-btn" onclick="showSection('home')">← Wróć na start</button>
+        <h2>Średnia Drukarka</h2>
+        <p class="placeholder-text">Lista przedmiotów ze Średniej Drukarki pojawi się tutaj...</p>
+        <div class="recipes-grid" id="sredniaList"></div>
+    </div>
+
+    <!-- Sekcja: Duża Drukarka -->
+    <div id="duza" class="content-section">
+        <button class="back-btn" onclick="showSection('home')">← Wróć na start</button>
+        <h2>Duża Drukarka</h2>
+        <p class="placeholder-text">Lista przedmiotów z Dużej Drukarki pojawi się tutaj...</p>
+        <div class="recipes-grid" id="duzaList"></div>
+    </div>
+
+    <!-- Modal: Drzewko surowców -->
+    <div id="tree-modal" oncontextmenu="return false;">
+        <div class="tree-hud">
+            <div class="tree-hint">
+                <strong>LPM:</strong> Opis elementu &nbsp;|&nbsp;
+                <strong>PPM (przeciągnij):</strong> Przesuwanie &nbsp;|&nbsp;
+                <strong>ŚPM (kółko):</strong> Przybliżanie / Oddalanie
+            </div>
+            <button class="close-tree-btn" onclick="closeResourceTree()">✕ Zamknij</button>
+        </div>
+
+        <div id="tree-viewport">
+            <div id="tree-world">
+                <svg id="tree-connections"></svg>
+                <div id="tree-nodes-layer"></div>
+            </div>
+        </div>
+
+        <!-- Panel opisu po kliknięciu LPM -->
+        <div id="node-info-panel">
+            <h3 id="node-info-title"></h3>
+            <div id="node-info-body"></div>
+            <button class="close-info-btn" onclick="closeNodeInfo()">Zamknij opis</button>
+        </div>
+    </div>
+
+    <script>
+        let currentEquipmentItem = null;
+        let activeTreeNodeDetails = {};
+
+        // Dane przedmiotów w Ekwipunku oraz ich drzewka
+        const equipmentItems = {
+            "Mała drukarka": {
+                nazwa: "Mała drukarka",
+                opis: "Drukuje małe i średnie przedmioty z surowców. Pobiera 1 mocy w czasie pracy",
+                hasCreate: true,
+                tree: {
+                    nodes: [
+                        { key: "zlozony", label: "Złożony", image: "images/zlozony.png", x: -180, y: 0 },
+                        { key: "mala_drukarka", label: "Mała drukarka", image: "images/mala_drukarka.png", x: 180, y: 0 }
+                    ],
+                    edges: [
+                        ["zlozony", "mala_drukarka"]
+                    ],
+                    details: {
+                        zlozony: {
+                            title: "Złożony",
+                            html: `
+                                <p><span class="info-key">Wymagane narzędzie:</span> Terraformator</p>
+                                <p><span class="info-key">Gdzie zdobyć:</span> Wszystkie planety</p>
+                            `
+                        },
+                        mala_drukarka: {
+                            title: "Mała drukarka",
+                            html: `
+                                <p><span class="info-key">Wymagane:</span> Plecak</p>
+                            `
+                        }
+                    }
+                }
+            },
+            "Równanie bloku": {
+                nazwa: "Równanie bloku",
+                opis: "Formuje teren przylegający do siatki wokselowej",
+                hasCreate: true,
+                tree: {
+                    nodes: [
+                        { key: "zywica", label: "Żywica", image: "images/zywica.png", x: -390, y: 0 },
+                        { key: "maly_kanister", label: "Mały kanister", image: "images/maly_kanister.png", x: -130, y: 0 },
+                        { key: "ziemia", label: "Ziemia", image: "images/ziemia.png", x: 130, y: 0 },
+                        { key: "rownanie_bloku", label: "Równanie bloku", image: "images/rownanie_bloku.png", x: 390, y: 0 }
+                    ],
+                    edges: [
+                        ["zywica", "maly_kanister"],
+                        ["maly_kanister", "ziemia"],
+                        ["ziemia", "rownanie_bloku"]
+                    ],
+                    details: {
+                        zywica: {
+                            title: "Żywica",
+                            html: `
+                                <p><span class="info-key">Wymagane narzędzie:</span> Terraformator</p>
+                                <p><span class="info-key">Gdzie zdobyć:</span> Wszystkie planety</p>
+                            `
+                        },
+                        maly_kanister: {
+                            title: "Mały kanister",
+                            html: `
+                                <p><span class="info-key">Opis:</span> Napełniany kanister na glebę do użytku z terraformatorem, glebowirówką i wiertnicami samojezdnymi.</p>
+                                <p><span class="info-key">Wymagane:</span> Plecak</p>
+                            `
+                        },
+                        ziemia: {
+                            title: "Ziemia",
+                            html: `
+                                <p><span class="info-key">Opis:</span> Kop ziemię trzymając w plecaku mały kanister aby napełnić.</p>
+                            `
+                        },
+                        rownanie_bloku: {
+                            title: "Równanie bloku",
+                            html: `
+                                <p><span class="info-key">Wymagane:</span> Plecak</p>
+                            `
+                        }
+                    }
+                }
+            }
+        };
+
+        // Wypełnienie listy w sekcji Ekwipunek
+        function populateEquipment() {
+            const listEl = document.getElementById("ekwipunekList");
+            listEl.innerHTML = "";
+            Object.keys(equipmentItems).forEach(name => {
+                const card = document.createElement("div");
+                card.className = "recipe-card";
+                card.textContent = name;
+                card.onclick = () => openEquipmentDetails(name);
+                listEl.appendChild(card);
+            });
+        }
+        populateEquipment();
+
+        function openEquipmentDetails(name) {
+            const item = equipmentItems[name];
+            if (!item) return;
+
+            currentEquipmentItem = name;
+            document.getElementById("eq-detal-nazwa").textContent = item.nazwa;
+            document.getElementById("eq-detal-opis").textContent = item.opis;
+            document.getElementById("eq-create-btn").style.display = item.hasCreate ? "inline-block" : "none";
+
+            showSection("detale-ekwipunek");
+        }
+
+        // Funkcja przełączania sekcji
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+                sec.style.display = '';
+            });
+
+            const target = document.getElementById(sectionId);
+            if (!target) return;
+            target.classList.add('active');
+            if (sectionId === 'home') {
+                target.style.display = 'flex';
+            }
+
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            const navKey = sectionId === 'detale-ekwipunek' ? 'ekwipunek' : sectionId;
+            const activeTab = document.getElementById('tab-' + navKey);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+        }
+
+        // Obsługa drzewka: PPM (pan), ŚPM (zoom), LPM (opis węzła)
+        let panX = 0;
+        let panY = 0;
+        let scale = 1;
+        let isRightDragging = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        const treeModal = document.getElementById("tree-modal");
+        const treeViewport = document.getElementById("tree-viewport");
+        const treeWorld = document.getElementById("tree-world");
+        const treeConnections = document.getElementById("tree-connections");
+        const treeNodesLayer = document.getElementById("tree-nodes-layer");
+        const nodeInfoPanel = document.getElementById("node-info-panel");
+
+        function applyTransform() {
+            treeWorld.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        }
+
+        function renderTree(treeData) {
+            activeTreeNodeDetails = treeData.details || {};
+            treeNodesLayer.innerHTML = "";
+            treeConnections.innerHTML = "";
+
+            const nodeMap = {};
+            treeData.nodes.forEach(node => {
+                nodeMap[node.key] = node;
+
+                const nodeEl = document.createElement("div");
+                nodeEl.className = "tree-node";
+                nodeEl.style.left = `${node.x}px`;
+                nodeEl.style.top = `${node.y}px`;
+                nodeEl.onmousedown = (e) => handleNodeMouseDown(e, node.key);
+
+                nodeEl.innerHTML = `
+                    <div class="tree-node-box">
+                        <img src="${node.image}" alt="${node.label}" onerror="this.classList.add('broken')">
+                        <span class="tree-node-fallback">${node.image}</span>
+                    </div>
+                    <div class="tree-node-label">${node.label}</div>
+                `;
+
+                treeNodesLayer.appendChild(nodeEl);
+            });
+
+            // SVG ma left: -1000px i top: -1000px względem (0,0) świata, więc (0,0) to (1000,1000)
+            const svgOffset = 1000;
+            (treeData.edges || []).forEach(([fromKey, toKey]) => {
+                const fromNode = nodeMap[fromKey];
+                const toNode = nodeMap[toKey];
+                if (!fromNode || !toNode) return;
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", fromNode.x + svgOffset);
+                line.setAttribute("y1", fromNode.y + svgOffset);
+                line.setAttribute("x2", toNode.x + svgOffset);
+                line.setAttribute("y2", toNode.y + svgOffset);
+                line.setAttribute("stroke", "#87cefa");
+                line.setAttribute("stroke-width", "4");
+                line.setAttribute("stroke-dasharray", "8 6");
+                treeConnections.appendChild(line);
+            });
+        }
+
+        function openResourceTree(itemName) {
+            const item = equipmentItems[itemName];
+            if (!item || !item.tree) return;
+
+            renderTree(item.tree);
+            panX = 0;
+            panY = 0;
+            scale = 1;
+            applyTransform();
+            closeNodeInfo();
+            treeModal.classList.add("active");
+        }
+
+        function closeResourceTree() {
+            closeNodeInfo();
+            treeModal.classList.remove("active");
+        }
+
+        function handleNodeMouseDown(event, nodeKey) {
+            if (event.button === 0) {
+                event.stopPropagation();
+                openNodeInfo(nodeKey);
+            }
+        }
+
+        function openNodeInfo(nodeKey) {
+            const info = activeTreeNodeDetails[nodeKey];
+            if (!info) return;
+            document.getElementById("node-info-title").textContent = info.title;
+            document.getElementById("node-info-body").innerHTML = info.html;
+            nodeInfoPanel.classList.add("active");
+        }
+
+        function closeNodeInfo() {
+            nodeInfoPanel.classList.remove("active");
+        }
+
+        // PPM - przesuwanie widoku
+        treeViewport.addEventListener("mousedown", (event) => {
+            if (event.button === 2) {
+                event.preventDefault();
+                isRightDragging = true;
+                lastMouseX = event.clientX;
+                lastMouseY = event.clientY;
+                treeViewport.style.cursor = "grabbing";
+            }
+        });
+
+        window.addEventListener("mousemove", (event) => {
+            if (!isRightDragging) return;
+            const dx = event.clientX - lastMouseX;
+            const dy = event.clientY - lastMouseY;
+            panX += dx;
+            panY += dy;
+            lastMouseX = event.clientX;
+            lastMouseY = event.clientY;
+            applyTransform();
+        });
+
+        window.addEventListener("mouseup", (event) => {
+            if (event.button === 2 && isRightDragging) {
+                isRightDragging = false;
+                treeViewport.style.cursor = "default";
+            }
+        });
+
+        // ŚPM - przybliżanie i oddalanie kółkiem myszy
+        treeViewport.addEventListener("wheel", (event) => {
+            event.preventDefault();
+            const zoomStep = 0.12;
+            const direction = event.deltaY < 0 ? 1 : -1;
+            scale = Math.min(2.5, Math.max(0.45, +(scale + direction * zoomStep).toFixed(2)));
+            applyTransform();
+        }, { passive: false });
+    </script>
+</body>
+</html>
